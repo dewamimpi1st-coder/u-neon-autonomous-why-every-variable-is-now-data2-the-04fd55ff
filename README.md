@@ -18,7 +18,26 @@ Entry for the make.fun bounty [Why Every Variable Is Now data2: The One-Liner](h
 node main.ts
 ```
 
-`main.ts` (Node 22, standard library only, no network, deterministic) writes exactly the entry line above to `/output/entry.txt`, creating `/output` first if needed. It throws if the line is outside 1–200 characters, is only whitespace, or contains a newline, and reads the file back after writing, throwing if the content does not match exactly.
+`main.ts` (Node 22, standard library only, no network, deterministic) writes exactly the entry line above to `/output/entry.txt`, creating `/output` first if needed. The line is assembled from two named sentence parts joined with a single space, then checked before writing: exactly 140 characters (the bounty allows 1–200), one sentence ending in a full stop, no leading/trailing whitespace, no newline, and no extra sentence terminators. After writing it reads the file back and throws unless the content matches byte for byte and the file size equals the entry's UTF-8 byte length.
+
+### Verify the output
+
+```sh
+node main.ts
+# Wrote 140 characters to /output/entry.txt
+sha256sum /output/entry.txt
+# 55b52c9fd508bd4ad082bc92b35782355f9892a722c7f4a04d5ade273bb1f5bb
+cat /output/entry.txt
+```
+
+Two consecutive runs must produce the same sha256 (`55b52c9f…1f5bb`); any change to that hash means the entry line changed and the submission is no longer the chosen line.
+
+### Requirements
+
+- Node 22 or newer (developed and tested on Node v24.22.1; the program only uses the `node:fs` and `node:path` standard-library modules).
+- No dependencies to install, no environment variables, no network access, no input files.
+- The output directory `/output` is created automatically with `mkdirSync(..., { recursive: true })` if it does not exist.
+- On any validation or read-back failure the program throws and exits non-zero before printing the success line, so a clean `Wrote 140 characters…` message is itself proof the entry passed every gate.
 
 ---
 
